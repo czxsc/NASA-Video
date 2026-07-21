@@ -1,0 +1,10 @@
+No errors encountered during crawl, download, transcode, or validation for this videos-only sample run.
+- Failed/fallback download attempts: 0 (see logs/download.log; every row is prefixed OK)
+- ffmpeg transcode failures: 0 (see logs/ffmpeg.log; every row is rc=0)
+- ffprobe validation failures: 0 usable videos failed the 1280x720/h264/mp4/duration>=10s check
+- 1 downloaded original (nasa_nil_vid_gsfc-20150224-calipso-m11775-sahara-map_..._original.mp4) was
+  excluded from processed_720p/ as a near-duplicate of the "saharan-amazon" version already in the
+  sample; this is a dedup decision, not a processing error.
+
+image_process.log is intentionally not present: image collection is out of scope for this
+videos-only work item (README.md), so no image-processing stage ran to log.

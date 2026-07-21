@@ -1,20 +1,50 @@
 # NASA Image and Video Library (videos) - Sample Download Report
 
-Generated: 2026-07-19
+Generated: 2026-07-21
 Assignment scope: VIDEOS ONLY from images.nasa.gov (teammates cover images / SVS / NOAA).
 
 ## Download Summary
 - Candidate pool (candidates_all.jsonl): 208 (download bucket: 169, manual review: 39)
-- Sample videos downloaded: 34
-- Usable after 720p processing + validation: 33
-- Total usable sample duration: 1.46 h (5245 s)
-- Videos with official caption (.vtt/.srt) narration: 31/33
-- Videos with description-only narration: 2/33
-- Failed / fallback download attempts logged: 0
-- Images downloaded: 0 (not in scope for this assignment)
+- Total downloaded videos: 34
+- Total usable videos: 33
+- Total usable video duration: 1.46 h (5245 s)
+- Transcript coverage: 25/33 usable videos (75.8%) carry
+  real official-caption-derived narration; the remaining 8/33
+  (24.2%) fall back to a rewritten official_description.
+- Videos with official transcript/caption: 25/33
+- Videos with description-only narration: 8/33
+- Videos needing manual rights review: 3 (candidate pool) - see reports/rights_review_report.md
+- Number of failed downloads: 0
+- Number of duplicate/removed videos: 1 (near-duplicate cut of a video already in the
+  sample, dropped at the 720p/validation stage - see logs/error.log)
+- Total downloaded images: 0 (not in scope for this assignment)
+- Total usable images: 0 (not in scope for this assignment)
+- Images by source: not applicable - image collection is out of scope for this videos-only work item
+- Images by topic: not applicable - image collection is out of scope for this videos-only work item
+- Images with high/medium/low description quality: not applicable - image collection is out of scope
 
 ## Duration by source
 - nasa_image_video_library: 1.46 h (sample)
+
+## Duration by topic
+- satellite: 0.88 h (23 videos)
+- precipitation: 0.71 h (19 videos)
+- hurricane: 0.83 h (18 videos)
+- severe_weather: 0.75 h (18 videos)
+- ocean: 0.80 h (16 videos)
+- climate: 0.72 h (15 videos)
+- land_vegetation: 0.51 h (13 videos)
+- iss_earth_view: 0.54 h (12 videos)
+- clouds: 0.42 h (10 videos)
+- earth_visualization: 0.42 h (9 videos)
+- flood: 0.35 h (9 videos)
+- ice_snow: 0.29 h (7 videos)
+- aerosol_air_quality: 0.31 h (7 videos)
+- wildfire: 0.17 h (4 videos)
+- volcano: 0.16 h (4 videos)
+- dust: 0.13 h (3 videos)
+- urban: 0.03 h (2 videos)
+- night_lights: 0.02 h (1 videos)
 
 ## Sample count by topic
 - satellite: 23

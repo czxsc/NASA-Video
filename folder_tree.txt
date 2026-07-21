@@ -1,127 +1,17 @@
-nasa-videos-2/
-├── .claude/
-│   └── settings.local.json
-├── NASA_SVS_example/
-│   ├── NASA_svs_vids_example.png
-│   ├── candidates_nasa_svs_review_batch65.jsonl
-│   ├── candidates_nasa_svs_review_batch65_summary.md
-│   └── candidates_nasa_svs_url_reverified.jsonl
-├── NASA_image_examples/
-│   ├── candidates_all_nasa_imgs.jsonl
-│   ├── nasa_images_selected1.png
-│   ├── nasa_images_selected2.png
-│   ├── nasa_images_selected3.png
-│   └── nasa_images_selected4.png
-├── NOAA_examples/
-│   ├── candidates_all_noaa.jsonl
-│   ├── download_report.md
-│   ├── downloaded_all.jsonl
-│   ├── downloaded_images.jsonl
-│   ├── downloaded_videos.jsonl
-│   ├── file_structure_check.md
-│   ├── folder_tree.txt
-│   ├── manual_review_all.csv
-│   ├── metadata_validation_report.csv
-│   ├── noaa_preview.webp
-│   └── noaa_videos_example.png
-├── cache/
-│   ├── framecheck/
-│   │   ├── 100_0.jpg
-│   │   ├── 100_1.jpg
-│   │   ├── 100_2.jpg
-│   │   ├── 100_3.jpg
-│   │   ├── 100_4.jpg
-│   │   ├── 100_5.jpg
-│   │   ├── 101_0.jpg
-│   │   ├── 101_1.jpg
-│   │   ├── 101_2.jpg
-│   │   ├── 101_3.jpg
-│   │   ├── 101_4.jpg
-│   │   ├── 101_5.jpg
-│   │   ├── 105_0.jpg
-│   │   └── 105_1.jpg
-│   │   └── ... (280 more)
-│   ├── framesheets/
-│   │   ├── fsheet_00.jpg
-│   │   ├── fsheet_01.jpg
-│   │   ├── fsheet_02.jpg
-│   │   ├── fsheet_03.jpg
-│   │   ├── fsheet_04.jpg
-│   │   ├── fsheet_05.jpg
-│   │   ├── fsheet_06.jpg
-│   │   ├── fsheet_07.jpg
-│   │   └── fsheet_08.jpg
-│   ├── newsheets/
-│   │   ├── nsheet_00.jpg
-│   │   └── nsheet_map.json
-│   ├── resheets/
-│   │   ├── resheet_00.jpg
-│   │   ├── resheet_01.jpg
-│   │   ├── resheet_02.jpg
-│   │   ├── resheet_03.jpg
-│   │   └── resheet_04.jpg
-│   ├── sample_frames/
-│   │   ├── nasa_nil_vid_gsfc-20090407-lima-m10416_guided-tour-of-lima-flyover_720p.jpg
-│   │   ├── nasa_nil_vid_gsfc-20091012-aquarius-m10504-salt_salt-of-the-earth_720p.jpg
-│   │   ├── nasa_nil_vid_gsfc-20100527-gulf-m10562-spill_gulf-of-mexico-oil-spill-short-video_720p.jpg
-│   │   ├── nasa_nil_vid_gsfc-20120305-landsat-m10715-vegas-city-cu_las-vegas-city-close-up-timelapse-1972-2013_720p.jpg
-│   │   ├── nasa_nil_vid_gsfc-20120305-landsat-m10715-vegas-wide_las-vegas-wide-timelapse-1972-2013_720p.jpg
-│   │   ├── nasa_nil_vid_gsfc-20121018-petermann-m11114-ice-island_petermann-ice-island-2012_720p.jpg
-│   │   ├── nasa_nil_vid_gsfc-20130131-landsat-m11202-chesapeake_monitoring-changes-in-the-chesapeake-bay-watershed_720p.jpg
-│   │   ├── nasa_nil_vid_gsfc-20140904-gpm-m11635-2nd-light_gpm-looks-inside-a-snow-storm_720p.jpg
-│   │   ├── nasa_nil_vid_gsfc-20150224-calipso-m11775-saharan-amazon_satellite-tracks-saharan-dust-to-amazon-in-3-d_720p.jpg
-│   │   ├── nasa_nil_vid_gsfc-20150413-hurricane-m11870-drought_what-are-the-chances-of-another-katrina_720p.jpg
-│   │   ├── nasa_nil_vid_gsfc-20151028-grace-m12035-brazil-drought_brazils-extreme-drought-seen-from-space_720p.jpg
-│   │   ├── nasa_nil_vid_gsfc-20160104-gpm-m12113-gpmyear2015_gpm-2015-one-year-of-storms_720p.jpg
-│   │   ├── nasa_nil_vid_gsfc-20160512-volcanic-m12221-ash_tracking-volcanic-ash-with-satellites_720p.jpg
-│   │   └── nasa_nil_vid_gsfc-20160516-gpm-m12126-precipfromspace4k_science-on-a-sphere-a-global-tour-of-precipitation-from-nasa_720p.jpg
-│   │   └── ... (19 more)
-│   ├── sheets/
-│   │   ├── sheet_00.jpg
-│   │   ├── sheet_01.jpg
-│   │   ├── sheet_02.jpg
-│   │   ├── sheet_03.jpg
-│   │   ├── sheet_04.jpg
-│   │   ├── sheet_05.jpg
-│   │   ├── sheet_06.jpg
-│   │   ├── sheet_07.jpg
-│   │   ├── sheet_08.jpg
-│   │   ├── sheet_09.jpg
-│   │   └── sheet_map.json
-│   ├── thumbs/
-│   │   ├── AFRC-2023-13979-2-DC-8_AEROMMA__Videofile.jpg
-│   │   ├── AFRC-2024-14110-01_DC-8_Water_Salute.jpg
-│   │   ├── AFRC_2019_0107_Meet_NASAs_2020_Earth_Expeditions.jpg
-│   │   ├── AFRC_2025_14498_Reflections_AVAIL.jpg
-│   │   ├── ARC-20071010-AAV2182-NASA-Goes-Below-Inside-Above-Tropical-Weather.jpg
-│   │   ├── ARC-20130816-AAV3521-Drone-Returns-After-Studying-Atlantic-Storms.jpg
-│   │   ├── ARC-20140602-AAV3516-Using-Drones-to-Learn-About-Severe-Weather.jpg
-│   │   ├── ARC-20140701-AAV3517-Drones-Seek-What-Creates-Hurricanes.jpg
-│   │   ├── ARC-20141001-AAV3518-Conditions-that-Drive-Severe-Weather.jpg
-│   │   ├── ARC-20210408-AAV3321-CAMP2Ex_2019_4K_Final.jpg
-│   │   ├── ARC-20210729-AAV3350-STEReO-CalFireTest-ReporterPkg-NASAWeb-1080p.jpg
-│   │   ├── Anthony_Mackie_SharkBeach_NatGeoSocial_NASA_007.jpg
-│   │   ├── Best_Science_Images_2025-16x9.jpg
-│   │   └── CYGNSS.jpg
-│   │   └── ... (341 more)
-│   ├── enriched.jsonl
-│   ├── new_ids.json
-│   ├── new_verdicts.json
-│   ├── probe_results.json
-│   ├── reconsider.json
-│   ├── sample_selection.json
-│   └── scored.jsonl
-│   └── ... (3 more)
+NASA-Video/
 ├── logs/
 │   ├── crawl.log
 │   ├── download.log
+│   ├── error.log
 │   └── ffmpeg.log
 ├── metadata/
 │   ├── candidates_all.jsonl
+│   ├── dataset_statistics.json
 │   ├── downloaded_all.jsonl
 │   ├── downloaded_images.jsonl
 │   ├── downloaded_videos.jsonl
-│   └── manual_review_all.csv
+│   ├── manual_review_all.csv
+│   └── rejected_all.jsonl
 ├── processed_720p/
 │   └── nasa_image_video_library/
 │       ├── nasa_nil_vid_gsfc-20090407-lima-m10416_guided-tour-of-lima-flyover_720p.mp4
@@ -157,32 +47,32 @@ nasa-videos-2/
 │           ├── nasa_nil_vid_gsfc-20160104-gpm-m12113-gpmyear2015_gpm-2015-one-year-of-storms_original.mp4
 │           └── nasa_nil_vid_gsfc-20160512-volcanic-m12221-ash_tracking-volcanic-ash-with-satellites_original.mp4
 │           └── ... (20 more)
-├── references/
 ├── reports/
-│   └── download_report.md
+│   ├── download_report.md
+│   ├── duration_report.csv
+│   ├── image_report.csv
+│   └── rights_review_report.md
 ├── scripts/
 │   ├── build_candidates.py
 │   ├── build_deliverables.py
-│   ├── check_build.py
-│   ├── check_deliverables.py
-│   ├── coverage_check.py
 │   ├── crawl_nasa_library.py
-│   ├── demote_artemis.py
 │   ├── download_sample.py
 │   ├── enrich_assets.py
 │   ├── final_enrich.py
 │   ├── frame_sample.py
-│   ├── gap_audit.py
-│   ├── inspect_ids.py
-│   └── list_sample.py
-│   └── ... (9 more)
+│   ├── make_contact_sheets.py
+│   ├── make_reject_sheets.py
+│   ├── preview_montage.py
+│   ├── process_720p.py
+│   ├── score_candidates.py
+│   ├── screen_new.py
+│   └── supplement_crawl.py
+│   └── ... (1 more)
 ├── transcripts/
 │   └── nasa_image_video_library/
 │       ├── txt/
 │       │   ├── nasa_nil_vid_gsfc-20090407-lima-m10416_guided-tour-of-lima-flyover_transcript.txt
 │       │   ├── nasa_nil_vid_gsfc-20091012-aquarius-m10504-salt_salt-of-the-earth_transcript.txt
-│       │   ├── nasa_nil_vid_gsfc-20120305-landsat-m10715-vegas-city-cu_las-vegas-city-close-up-timelapse-1972-2013_transcript.txt
-│       │   ├── nasa_nil_vid_gsfc-20120305-landsat-m10715-vegas-wide_las-vegas-wide-timelapse-1972-2013_transcript.txt
 │       │   ├── nasa_nil_vid_gsfc-20121018-petermann-m11114-ice-island_petermann-ice-island-2012_transcript.txt
 │       │   ├── nasa_nil_vid_gsfc-20130131-landsat-m11202-chesapeake_monitoring-changes-in-the-chesapeake-bay-watershed_transcript.txt
 │       │   ├── nasa_nil_vid_gsfc-20140904-gpm-m11635-2nd-light_gpm-looks-inside-a-snow-storm_transcript.txt
@@ -192,8 +82,10 @@ nasa-videos-2/
 │       │   ├── nasa_nil_vid_gsfc-20160512-volcanic-m12221-ash_tracking-volcanic-ash-with-satellites_transcript.txt
 │       │   ├── nasa_nil_vid_gsfc-20160516-gpm-m12126-precipfromspace4k_science-on-a-sphere-a-global-tour-of-precipitation-from-nasa_transcript.txt
 │       │   ├── nasa_nil_vid_gsfc-20160516-gpm-m12252-monsoon_monsoons-wet-dry-repeat-abridged-version_transcript.txt
-│       │   └── nasa_nil_vid_gsfc-20160527-hurricanes-m12251-hurricanedrought_ten-year-gap-in-major-hurricanes-continues-hurricane-drought_transcript.txt
-│       │   └── ... (17 more)
+│       │   ├── nasa_nil_vid_gsfc-20160527-hurricanes-m12251-hurricanedrought_ten-year-gap-in-major-hurricanes-continues-hurricane-drought_transcript.txt
+│       │   ├── nasa_nil_vid_gsfc-20160623-gpm-m12254-monsoon_life-of-the-monsoon_transcript.txt
+│       │   └── nasa_nil_vid_gsfc-20161007-gpm-m12389-matthew-3d_nasa-satellite-captures-3-d-view-of-hurricane-matthew_transcript.txt
+│       │   └── ... (11 more)
 │       ├── nasa_nil_vid_gsfc-20090407-lima-m10416_guided-tour-of-lima-flyover_captions.srt
 │       ├── nasa_nil_vid_gsfc-20091012-aquarius-m10504-salt_salt-of-the-earth_captions.srt
 │       ├── nasa_nil_vid_gsfc-20100527-gulf-m10562-spill_gulf-of-mexico-oil-spill-short-video_captions.vtt
@@ -208,5 +100,10 @@ nasa-videos-2/
 │       ├── nasa_nil_vid_gsfc-20151028-grace-m12035-brazil-drought_brazils-extreme-drought-seen-from-space_captions.vtt
 │       └── nasa_nil_vid_gsfc-20160104-gpm-m12113-gpmyear2015_gpm-2015-one-year-of-storms_captions.vtt
 │       └── ... (21 more)
-└── README.md
-└── ... (10 more)
+├── README.md
+├── download_report.md
+├── earth_overhead_video_download_plan.md
+├── file_structure_check.md
+├── folder_tree.png
+├── folder_tree.txt
+└── metadata_validation_report.csv

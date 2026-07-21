@@ -26,6 +26,12 @@ META = ROOT / "metadata"
 REPORTS = ROOT / "reports"
 REPORTS.mkdir(exist_ok=True)
 TODAY = date.today().isoformat()
+# Fixed to when download_sample.py actually fetched the raw assets (see
+# raw/videos/.../*_original.mp4 mtimes and logs/download.log). This must stay
+# a constant, not date.today(): this script gets re-run on later dates to
+# regenerate reports, and download_date is asset provenance, not a report
+# generation timestamp - it should never silently drift to "today".
+DOWNLOAD_DATE = "2026-07-18"
 
 
 def sha256(path: Path) -> str:
@@ -47,7 +53,11 @@ def vtt_to_text(path: Path) -> str:
                 or re.fullmatch(r"\d\d:\d\d.*", s)):
             continue
         s = re.sub(r"<[^>]+>", "", s)
-        s = re.sub(r"\[[^\]]*(?:music|applause|sound|noise)[^\]]*\]", "", s, flags=re.I)
+        # "[video with no audio content]" is NASA NIL's placeholder cue for
+        # silent visualizations, not real narration - strip it like the
+        # other non-speech annotation cues so callers see an empty caption
+        # and correctly fall back to official_description.
+        s = re.sub(r"\[[^\]]*(?:music|applause|sound|noise|no audio content)[^\]]*\]", "", s, flags=re.I)
         s = s.replace(">>", " ").strip()
         if s:
             lines.append(s)
@@ -122,7 +132,7 @@ def main() -> None:
             "resolution_processed": "1280x720",
             "fps": fps,
             "audio_present": pr["processed"]["audio"],
-            "download_date": TODAY,
+            "download_date": DOWNLOAD_DATE,
             "sha256_original": sha256(orig),
             "sha256_720p": sha256(proc),
         })
@@ -162,7 +172,7 @@ def main() -> None:
                         c["download_score"], ";".join(reasons) or "manual_review",
                         True, ";".join(c["topics"]), c["transcript_url"]])
 
-    # metadata_validation_report.csv (NOAA-style columns + spec checks)
+    # metadata_validation_report.csv (per-video required-field + format checks)
     with (ROOT / "metadata_validation_report.csv").open("w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow(["media_id", "media_type", "title", "source_url", "download_path",
@@ -181,9 +191,16 @@ def main() -> None:
     # download_report.md
     total_dur = sum(v["duration_sec"] for v in videos)
     topics = Counter(t for v in videos for t in v["topics"])
+    dur_by_topic = Counter()
+    for v in videos:
+        for t in v["topics"]:
+            dur_by_topic[t] += v["duration_sec"]
     caption_n = sum(1 for v in videos if v["caption_status"] == "official_caption")
     fails = sum(1 for line in (ROOT / "logs" / "download.log").open(encoding="utf-8")
                 if line.startswith(("FAIL", "ERROR"))) if (ROOT / "logs" / "download.log").exists() else 0
+    n_downloaded = len(sel["selection"])
+    n_dup_removed = n_downloaded - len(videos) - fails
+    rights_flag_n = sum(1 for c in cands.values() if c["score_breakdown"].get("third_party_rights_warning"))
     report = f"""# NASA Image and Video Library (videos) - Sample Download Report
 
 Generated: {TODAY}
@@ -191,16 +208,29 @@ Assignment scope: VIDEOS ONLY from images.nasa.gov (teammates cover images / SVS
 
 ## Download Summary
 - Candidate pool (candidates_all.jsonl): {len(cands)} (download bucket: {sum(1 for c in cands.values() if c['decision']=='download')}, manual review: {sum(1 for c in cands.values() if c['manual_review_required'])})
-- Sample videos downloaded: {len(sel['selection'])}
-- Usable after 720p processing + validation: {len(videos)}
-- Total usable sample duration: {total_dur/3600:.2f} h ({total_dur:.0f} s)
-- Videos with official caption (.vtt/.srt) narration: {caption_n}/{len(videos)}
+- Total downloaded videos: {n_downloaded}
+- Total usable videos: {len(videos)}
+- Total usable video duration: {total_dur/3600:.2f} h ({total_dur:.0f} s)
+- Transcript coverage: {caption_n}/{len(videos)} usable videos ({caption_n/len(videos)*100:.1f}%) carry
+  real official-caption-derived narration; the remaining {len(videos)-caption_n}/{len(videos)}
+  ({(len(videos)-caption_n)/len(videos)*100:.1f}%) fall back to a rewritten official_description.
+- Videos with official transcript/caption: {caption_n}/{len(videos)}
 - Videos with description-only narration: {len(videos) - caption_n}/{len(videos)}
-- Failed / fallback download attempts logged: {fails}
-- Images downloaded: 0 (not in scope for this assignment)
+- Videos needing manual rights review: {rights_flag_n} (candidate pool) - see reports/rights_review_report.md
+- Number of failed downloads: {fails}
+- Number of duplicate/removed videos: {n_dup_removed} (near-duplicate cut of a video already in the
+  sample, dropped at the 720p/validation stage - see logs/error.log)
+- Total downloaded images: 0 (not in scope for this assignment)
+- Total usable images: 0 (not in scope for this assignment)
+- Images by source: not applicable - image collection is out of scope for this videos-only work item
+- Images by topic: not applicable - image collection is out of scope for this videos-only work item
+- Images with high/medium/low description quality: not applicable - image collection is out of scope
 
 ## Duration by source
 - nasa_image_video_library: {total_dur/3600:.2f} h (sample)
+
+## Duration by topic
+{chr(10).join(f"- {t}: {s/3600:.2f} h ({n} videos)" for t, n in topics.most_common() for s in [dur_by_topic[t]])}
 
 ## Sample count by topic
 {chr(10).join(f"- {t}: {n}" for t, n in topics.most_common())}
@@ -218,7 +248,7 @@ the NASA SVS source).
 
 ## Rights
 - All sample videos are official NASA media (NASA Media Usage Guidelines).
-- {sum(1 for c in cands.values() if c['score_breakdown'].get('third_party_rights_warning'))} candidates carry third-party rights warnings; none were downloaded - they are held in metadata/manual_review_all.csv.
+- {rights_flag_n} candidates carry third-party rights warnings; none were downloaded - they are held in metadata/manual_review_all.csv.
 
 ## Known limitations
 - media library duration metadata is missing for some candidates; the 200 h
@@ -227,6 +257,120 @@ the NASA SVS source).
 """
     (REPORTS / "download_report.md").write_text(report, encoding="utf-8")
     (ROOT / "download_report.md").write_text(report, encoding="utf-8")
+
+    # metadata/rejected_all.jsonl - plan section 16 item 8: samples the
+    # visual-screening stage dropped before they ever became scored
+    # candidates, with a best-effort machine-readable reason.
+    rejected_src = ROOT / "cache" / "visual_rejected.jsonl"
+    rejected = []
+    if rejected_src.exists():
+        for line in rejected_src.open(encoding="utf-8"):
+            if not line.strip():
+                continue
+            r = json.loads(line)
+            sig = r.get("signals") or {}
+            reasons = []
+            if sig.get("non_earth_topic"):
+                reasons.append("non_earth_topic")
+            if sig.get("talking_head_dominant"):
+                reasons.append("talking_head_dominant")
+            if sig.get("third_party_rights_warning"):
+                reasons.append("third_party_rights_warning")
+            if not reasons:
+                reasons.append("visual_frame_check_failed_overhead_satellite_criteria")
+            rejected.append({
+                "nasa_id": r.get("nasa_id"),
+                "media_type": "video",
+                "source": "NASA Image and Video Library",
+                "source_code": "nasa_nil",
+                "source_url": f"https://images.nasa.gov/details/{r.get('nasa_id')}",
+                "video_title": r.get("title"),
+                "official_description": r.get("description"),
+                "keywords": r.get("keywords"),
+                "matched_queries": r.get("matched_queries"),
+                "visual_verdict": r.get("visual_verdict"),
+                "rejection_stage": "visual_screening",
+                "rejection_reason": ";".join(reasons),
+                "signals": sig,
+            })
+    with (META / "rejected_all.jsonl").open("w", encoding="utf-8") as f:
+        for r in rejected:
+            f.write(json.dumps(r, ensure_ascii=False) + "\n")
+
+    # reports/duration_report.csv - plan section 16 item 10
+    with (REPORTS / "duration_report.csv").open("w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(["video_id", "video_title", "source", "topics", "view_type", "duration_sec"])
+        for v in videos:
+            w.writerow([v["video_id"], v["video_title"], v["source_code"],
+                        ";".join(v["topics"]), v["view_type"], v["duration_sec"]])
+
+    # reports/image_report.csv - plan section 16 item 11. This assignment is
+    # scoped to videos only (README.md); images are a teammate's deliverable,
+    # so this is intentionally a header-only file, mirroring
+    # downloaded_images.jsonl being intentionally empty.
+    with (REPORTS / "image_report.csv").open("w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(["image_id", "image_title", "source", "topics", "width", "height", "description_quality"])
+        f.write("# no rows: image collection is out of scope for this videos-only work item\n")
+
+    # reports/rights_review_report.md - plan section 16 item 13
+    rejected_rights_n = sum(1 for r in rejected if r["signals"].get("third_party_rights_warning"))
+    rights_report = f"""# Rights Review Report
+
+Generated: {TODAY}
+Scope: NASA Image and Video Library, videos only.
+
+## Summary
+- All {len(videos)} downloaded/usable sample videos are official NASA media,
+  covered by the NASA Media Usage Guidelines (no page-specific restriction found).
+- Candidates carrying a third-party rights warning (licensed music, stock
+  footage, "courtesy of", external agency credit, etc.): {rights_flag_n} in
+  candidates_all.jsonl, {rejected_rights_n} in the visual-screening reject pool.
+- None of the rights-flagged candidates were downloaded into the sample; they
+  are held in metadata/manual_review_all.csv (or metadata/rejected_all.jsonl
+  for the ones dropped before scoring) pending manual clearance.
+- No content from YouTube, BBC, National Geographic, Discovery, or Netflix was
+  used as a source for any downloaded video.
+
+## Process
+Every candidate page was screened for the keywords in plan section 10.6
+(copyright, third-party, licensed music, stock footage, courtesy of, Getty,
+BBC, National Geographic, all rights reserved) during scoring
+(`score_breakdown.third_party_rights_warning`) and during visual screening
+(`signals.third_party_rights_warning`). A positive match removes the item
+from the auto-download path regardless of its numeric score and routes it to
+manual review instead.
+
+## Outstanding manual review items
+See metadata/manual_review_all.csv for the full list of rows requiring human
+rights clearance before any future download pass.
+"""
+    (REPORTS / "rights_review_report.md").write_text(rights_report, encoding="utf-8")
+
+    # metadata/dataset_statistics.json - plan section 2 / 16
+    caption_n = sum(1 for v in videos if v["caption_status"] == "official_caption")
+    stats = {
+        "generated": TODAY,
+        "scope": "NASA Image and Video Library, videos only",
+        "candidate_pool_total": len(cands),
+        "candidate_pool_download_bucket": sum(1 for c in cands.values() if c["decision"] == "download"),
+        "candidate_pool_manual_review": sum(1 for c in cands.values() if c["manual_review_required"]),
+        "visual_screening_rejected": len(rejected),
+        "sample_videos_downloaded": len(sel["selection"]),
+        "sample_videos_usable": len(videos),
+        "usable_duration_sec": round(total_dur, 2),
+        "usable_duration_hours": round(total_dur / 3600, 4),
+        "videos_with_official_caption_narration": caption_n,
+        "videos_with_description_only_narration": len(videos) - caption_n,
+        "topic_counts": dict(topics.most_common()),
+        "images_downloaded": 0,
+        "images_note": "image collection is out of scope for this videos-only work item",
+        "failed_download_attempts": fails,
+        "rights_warning_candidates": rights_flag_n,
+    }
+    (META / "dataset_statistics.json").write_text(
+        json.dumps(stats, indent=2, ensure_ascii=False), encoding="utf-8")
 
     # file_structure_check.md
     checks = [
@@ -241,9 +385,13 @@ the NASA SVS source).
         ok_all &= ok
         lines.append(f"- {c}/ : {'PASS' if ok else 'FAIL'}")
     lines.append("## Files")
-    for fn in ["metadata/candidates_all.jsonl", "metadata/downloaded_videos.jsonl",
+    for fn in ["README.md",
+               "metadata/candidates_all.jsonl", "metadata/downloaded_videos.jsonl",
                "metadata/downloaded_images.jsonl", "metadata/downloaded_all.jsonl",
-               "metadata/manual_review_all.csv", "metadata_validation_report.csv",
+               "metadata/rejected_all.jsonl", "metadata/manual_review_all.csv",
+               "metadata/dataset_statistics.json", "metadata_validation_report.csv",
+               "reports/download_report.md", "reports/rights_review_report.md",
+               "reports/duration_report.csv", "reports/image_report.csv",
                "download_report.md", "folder_tree.txt"]:
         ok = (ROOT / fn).is_file()
         ok_all &= ok or fn == "folder_tree.txt"
@@ -251,12 +399,23 @@ the NASA SVS source).
     lines.append(f"\n## Status\n{'PASS' if ok_all else 'CHECK FAILURES ABOVE'}")
     (ROOT / "file_structure_check.md").write_text("\n".join(lines), encoding="utf-8")
 
-    # folder tree text + png screenshot
+    # folder tree text + png screenshot - built from an explicit allowlist of
+    # this package's own deliverable paths (plan sections 2 and 16), rather
+    # than walking the whole working directory, so it only ever shows what is
+    # actually part of this videos-only delivery.
     tree_lines = []
+    DELIVERABLE_PATHS = [
+        "README.md", "earth_overhead_video_download_plan.md",
+        "raw", "processed_720p", "transcripts",
+        "metadata", "logs", "reports", "scripts",
+        "download_report.md", "metadata_validation_report.csv",
+        "file_structure_check.md", "folder_tree.txt", "folder_tree.png",
+    ]
 
-    def walk(d: Path, prefix=""):
+    def walk(d: Path, prefix="", names=None):
         entries = sorted([p for p in d.iterdir()
-                          if p.name not in {".git", "__pycache__", "framecheck_vids"}],
+                          if p.name not in {".git", "__pycache__"}
+                          and (names is None or p.name in names)],
                          key=lambda p: (p.is_file(), p.name))
         shown = entries[:14]
         for i, p in enumerate(shown):
@@ -269,7 +428,7 @@ the NASA SVS source).
             tree_lines.append(f"{prefix}└── ... ({len(entries)-14} more)")
 
     tree_lines.append(ROOT.name + "/")
-    walk(ROOT)
+    walk(ROOT, names=set(DELIVERABLE_PATHS))
     (ROOT / "folder_tree.txt").write_text("\n".join(tree_lines), encoding="utf-8")
 
     try:
